@@ -1,30 +1,25 @@
-import { HashRouter, Routes, Route } from 'react-router-dom'
-import { StoreProvider } from './lib/store'
-import Landing from './pages/Landing'
-import AppShell from './pages/AppShell'
-import Home from './pages/Home'
-import Book from './pages/Book'
-import Bookings from './pages/Bookings'
-import Tasks from './pages/Tasks'
-import Earnings from './pages/Earnings'
-import Governance from './pages/Governance'
+import { useState } from "react";
+import Login from "./views/Login";
+import CustomerView from "./views/CustomerView";
+import WorkerView from "./views/WorkerView";
+import AdminView from "./views/AdminView";
+import { AppContext } from "./context/AppContext";
+import { initialState } from "./data/initialState";
 
 export default function App() {
+  const [user, setUser] = useState(null);
+  const [appState, setAppState] = useState(initialState);
+
+  const login = (role) => setUser(role);
+  const logout = () => setUser(null);
+  const updateState = (updater) => setAppState(prev => updater(prev));
+
   return (
-    <StoreProvider>
-      <HashRouter>
-        <Routes>
-          <Route path="/" element={<Landing />} />
-          <Route path="/app" element={<AppShell />}>
-            <Route index element={<Home />} />
-            <Route path="book" element={<Book />} />
-            <Route path="bookings" element={<Bookings />} />
-            <Route path="tasks" element={<Tasks />} />
-            <Route path="earnings" element={<Earnings />} />
-            <Route path="governance" element={<Governance />} />
-          </Route>
-        </Routes>
-      </HashRouter>
-    </StoreProvider>
-  )
+    <AppContext.Provider value={{ user, appState, updateState, logout }}>
+      {!user && <Login onLogin={login} />}
+      {user === "customer" && <CustomerView />}
+      {user === "worker" && <WorkerView />}
+      {user === "admin" && <AdminView />}
+    </AppContext.Provider>
+  );
 }
